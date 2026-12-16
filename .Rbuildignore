@@ -5,6 +5,8 @@
 ^PLAN\.md$
 ^ACCOUNTING\.md$
 ^VIGNETTES\.md$
+^CLEANUP\.md$
+^pipeline$
 ^README\.Rmd$
 ^\.claude$
 ^scratch$
