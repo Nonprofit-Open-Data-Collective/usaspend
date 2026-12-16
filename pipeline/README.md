@@ -34,7 +34,9 @@ other machine.
 Requirements:
 
 - R 4.4 with data.table, DBI, duckdb, httr2 and jsonlite
-- This package, installed from a clone of the repo: `R CMD INSTALL .`. The repo
+- This package, installed from a clone of the repo (on the laptop it is
+  installed in `Documents/USASPEND/rlib_pipeline`, so set
+  `R_LIBS` to that path when running there): `R CMD INSTALL .`. The repo
   is private, so clone it with your GitHub login.
 - About 450 GB free under `USASPEND_ROOT` (about 50 GB of zips plus about 375 GB
   unpacked) and about 64 GB RAM. If the machine has less RAM, set
@@ -60,8 +62,8 @@ Rscript pipeline/refresh.R
 The output goes to `Documents/USASPEND/NONPROFIT_refresh/`. The script runs
 these steps:
 
-1. Downloads the newest full archives for FY2026 onward into `ARCHIVE/`, next
-   to the 2026-09 files.
+1. Downloads the newest full archives for FY2026 onward (one per agency) into
+   `ARCHIVE/`, next to the 2026-09 files.
 2. Downloads every assistance and contract transaction whose
    `last_modified_date` falls between the 2026-09 data (minus 3 days of
    overlap) and the new snapshot, in monthly jobs, into `DELTA/`.
@@ -69,12 +71,17 @@ these steps:
    that appears in that change download (whatever its recipient), then adds
    back the changed rows for crosswalk UEIs. This way corrections, deletions
    and recipient changes all come through.
-4. Filters the new archives (stage 20), then rebuilds stages 21–23 and 25.
+4. Filters the new archives (stage 20). Then it checks that the per-agency
+   FY2026 files contain at least 95% of the transactions in the 2026-09
+   all-agency FY2026 file, and stops if they don't. Finally it rebuilds stages
+   21–23 and 25.
 
 Extra disk: about 30 GB for the new archives, about 35 GB for the new build,
 plus the change download.
 
 ## 4. Compare
+
+Record each build and comparison in [BUILD_NOTES.md](BUILD_NOTES.md).
 
 Copy `usaspend_nonprofit.duckdb` and `BUILD_INFO.json` from the other machine's
 `NONPROFIT_fresh/` to the laptop, then:
@@ -98,6 +105,13 @@ USAspending changes between the two dates.
 
 ## Measured behaviour the scripts depend on (2026-12-16)
 
+- **The all-agency annual archives are gone.** `list_monthly_files` with
+  `agency = "all"` answers `[]` for every year, and
+  `FY2026_All_*_Full_20261206.zip` returns 403. The per-agency files list and
+  download normally (for example `FY2026_012_Assistance_Full_20261206.zip`). So
+  `config.R` lists the 112 award agencies one by one and downloads each
+  agency's file.
+
 - `bulk_download/awards` with `date_type = "last_modified_date"` works without
   an agency filter. Its CSVs carry every column the package maps. The date range
   is **end-exclusive**: a range of 09-10 to 09-10 returns 0 rows, while 09-10 to
@@ -115,5 +129,7 @@ USAspending changes between the two dates.
   either, so USAspending has loaded no new assistance data since then. The
   filter itself works. Until USAspending catches up, a refresh adds contract
   changes but almost no grant changes. Check this again before running.
-- `list_monthly_files` returns an empty list while the host is rate-limiting.
-  `get_manifest()` waits in 10-minute steps for up to 7 hours.
+- `list_monthly_files` also returns `[]` while the host is rate-limiting. An
+  empty answer for an agency is accepted only if a USDA probe still lists files
+  straight afterwards. Otherwise `get_manifest()` waits in 10-minute steps, for
+  up to 7 hours.

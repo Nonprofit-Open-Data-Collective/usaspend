@@ -2,7 +2,7 @@
 ##
 ## Strategy (the thing the fresh build checks):
 ##   1. Current fiscal years (FY2026 on): download the newest full annual
-##      archives and filter them again. These years change the most, and a
+##      archives (one per agency since 2026-12) and filter them again. These years change the most, and a
 ##      full re-pull also picks up deleted records.
 ##   2. Older years (FY2008-FY2025): keep the 2026-09 filtered rows, but replace
 ##      every transaction USAspending modified since then. The changes come from
@@ -11,7 +11,8 @@
 ##      Every key in that download is removed from the old rows (whoever the
 ##      recipient), then the crosswalk rows of the download are added back, so
 ##      corrections, deletions (code "D") and recipient changes all land.
-##   3. Rebuild stages 21-23 and 25 into a NEW folder, NONPROFIT_refresh.
+##   3. Check that the per-agency files cover the old all-agency FY2026 file,
+##      then rebuild stages 21-23 and 25 into a NEW folder, NONPROFIT_refresh.
 ##
 ## Nothing in NONPROFIT/ or the 2026-09 archives is modified; new archives are
 ## added next to the old ones in ARCHIVE/, and the change download goes to
@@ -162,6 +163,34 @@ write_build_info(od, list(change_window = c(format(d_start), format(d_end)), cha
 ## ---- 5. filter the new archives, then rebuild --------------------------------
 run_stage(file.path(here, "stages", "20_archive_filter.R"), od,
           env = c(USASPEND_ARCHIVES = paste(new_dirs, collapse = ";")))
+
+## ---- coverage check: do the per-agency files add up to the old "All" file? ----
+## The 2026-09 build read one all-agency archive per FY x family; the new
+## snapshot comes as one file per agency. For the first refreshed year, the
+## transactions in the old file should almost all reappear in the union of the
+## agency files (only records deleted since 2026-09 may be missing).
+cov_fy <- min(fys)
+con <- dbConnect(duckdb::duckdb())
+cov <- rbindlist(lapply(names(keycol), function(fam) {
+  old <- list.files(file.path(base_od, "raw_parquet"), sprintf("^FY%d_All_%s_Full_.*[.]parquet$", cov_fy, fam), full.names = TRUE)
+  new <- list.files(rp, sprintf("^FY%d_[^_]+_%s_Full_%s[.]parquet$", cov_fy, fam, format(snap, "%Y%m%d")), full.names = TRUE)
+  if (!length(old) || !length(new)) return(NULL)
+  src <- function(f) sprintf("read_parquet([%s], union_by_name=true)", paste0("'", fs(f), "'", collapse = ","))
+  k <- keycol[[fam]]
+  as.data.table(dbGetQuery(con, sprintf("
+    WITH o AS (SELECT DISTINCT \"%s\" AS k FROM %s), n AS (SELECT DISTINCT \"%s\" AS k FROM %s)
+    SELECT '%s' AS family, %d AS fy, (SELECT count(*) FROM o) AS keys_2026_09, (SELECT count(*) FROM n) AS keys_new,
+           (SELECT count(*) FROM o SEMI JOIN n USING (k)) AS old_keys_found, %d AS agency_files",
+    k, src(old), k, src(new), fam, cov_fy, length(new))))
+}))
+dbDisconnect(con, shutdown = TRUE)
+cov[, pct_old_found := round(100 * old_keys_found / keys_2026_09, 2)]
+print(cov)
+write_build_info(od, list(coverage_check = cov))
+if (nrow(cov) && any(cov$pct_old_found < 95))
+  stop("Per-agency archives cover less than 95% of the 2026-09 FY", cov_fy, " transactions; see BUILD_INFO.json. ",
+       "Stopping before the rebuild.")
+
 for (s in c("21_harmonize_panel.R", "22_org_size.R", "23_impute_disruption.R", "25_report_tables.R"))
   run_stage(file.path(here, "stages", s), od)
 write_build_info(od, list(finished = format(Sys.time())))

@@ -1,5 +1,7 @@
 ## Fresh build of the full nonprofit database on another machine, from the
-## newest USAspending annual archives (FY2008 to the current fiscal year).
+## newest USAspending annual archives (FY2008 to the current fiscal year). Since
+## 2026-12 these come as one file per awarding agency (112 agencies), so the
+## listing alone is about 4,500 requests (about an hour; cached and resumable).
 ##
 ## This is the reference for the laptop's refresh (refresh.R): same crosswalk,
 ## same BMF, same stage scripts, every year re-pulled. Run both against the
