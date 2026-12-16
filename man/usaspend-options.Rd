@@ -21,6 +21,13 @@ sustained single-recipient calls; 2/s is the measured safe ceiling.}
 \item{\code{usaspend.download_timeout}}{Seconds allowed per archive-file
 download (default 3600). R's own 60-second default truncates gigabyte
 files mid-stream.}
+\item{\code{usaspend.download_tries}}{Attempts per archive file before
+\code{\link[=us_archive_download]{us_archive_download()}} moves on (default 4).}
+\item{\code{usaspend.download_backoff}}{Seconds to wait before the first retry
+of an archive file (default 30); the wait doubles with each retry.}
+\item{\code{usaspend.download_pause}}{Seconds to wait between archive-file
+requests (default 1), so thousands of per-agency files are not
+requested back to back.}
 \item{\code{usaspend.batch_size}}{UEIs per bulk-download job. The API caps
 \code{recipient_search_text} near 20, but large recipients time out server-side
 well below that, so the default is deliberately conservative.}

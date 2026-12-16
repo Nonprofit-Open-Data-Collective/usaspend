@@ -92,6 +92,13 @@ us_archive_size <- function(manifest) {
 #' short download is removed instead of being left to masquerade as a cache
 #' hit.
 #'
+#' Each file gets `usaspend.download_tries` attempts (default 4), waiting
+#' `usaspend.download_backoff` seconds (default 30) before the first retry and
+#' doubling after that, and requests are spaced `usaspend.download_pause`
+#' seconds apart. Every failed attempt is reported as it happens, with the HTTP
+#' status when there is one. Files that still fail are skipped, and a single
+#' warning at the end gives their count; rerun to fetch them.
+#'
 #' @param manifest Output of [us_archive_manifest()].
 #' @param unpack Unzip after downloading.
 #' @return The manifest with `zip_path` and `csv_dir` columns.
@@ -106,6 +113,8 @@ us_archive_download <- function(manifest, unpack = TRUE) {
   }
   old <- options(timeout = max(us_opt("download_timeout"), getOption("timeout")))
   on.exit(options(old), add = TRUE)
+  n_fetched <- 0L
+  failed <- character()
   for (i in seq_len(nrow(manifest))) {
     z <- manifest$zip_path[i]
     if (file.exists(z) && !zip_ok(z)) {
@@ -115,11 +124,12 @@ us_archive_download <- function(manifest, unpack = TRUE) {
     if (file.exists(z)) {
       us_msg("Cached: {.file {basename(z)}} ({round(file.size(z) / 1e6)} MB).")
     } else {
+      if (n_fetched > 0) Sys.sleep(us_opt("download_pause"))
+      n_fetched <- n_fetched + 1L
       us_msg("Downloading {.file {basename(z)}} ...")
-      r <- try(utils::download.file(manifest$url[i], z, mode = "wb", quiet = FALSE), silent = TRUE)
-      if (inherits(r, "try-error") || !file.exists(z) || !zip_ok(z)) {
-        unlink(z)
-        cli::cli_warn("Download failed: {.file {basename(z)}}")
+      why <- archive_fetch(manifest$url[i], z, zip_ok)
+      if (!is.null(why)) {
+        failed <- c(failed, basename(z))
         next
       }
     }
@@ -131,7 +141,37 @@ us_archive_download <- function(manifest, unpack = TRUE) {
       }
     }
   }
+  if (length(failed)) {
+    cli::cli_warn(c("{length(failed)} archive{?s} failed to download after retries.",
+                    i = "Rerun to retry them; finished files are kept."))
+  }
   manifest[]
+}
+
+## Download one archive file, retrying with exponential backoff. Returns NULL on
+## success, or the last failure reason. Each failure is reported as it happens
+## (not deferred like a warning), with the HTTP status when download.file gives
+## one, so a throttled run is visible in the log while it runs.
+archive_fetch <- function(url, dest, zip_ok) {
+  tries <- max(1L, as.integer(us_opt("download_tries")))
+  why <- NULL
+  for (k in seq_len(tries)) {
+    msgs <- character()
+    r <- withCallingHandlers(
+      tryCatch(utils::download.file(url, dest, mode = "wb", quiet = FALSE),
+               error = function(e) e),
+      warning = function(w) { msgs <<- c(msgs, conditionMessage(w)); invokeRestart("muffleWarning") })
+    if (inherits(r, "error")) msgs <- c(msgs, conditionMessage(r))
+    if (!length(msgs) && file.exists(dest) && zip_ok(dest)) return(NULL)
+    unlink(dest)
+    status <- regmatches(msgs, regexpr("HTTP status was '[^']*'", msgs))
+    why <- if (length(status)) status[1] else if (length(msgs)) msgs[1] else "file missing or not a readable zip"
+    wait <- us_opt("download_backoff") * 2^(k - 1)
+    cli::cli_inform(c("!" = "Download failed ({k}/{tries}): {.file {basename(dest)}}: {why}",
+                      " " = if (k < tries) "Retrying in {wait} s." else "Giving up on this file for now."))
+    if (k < tries) Sys.sleep(wait)
+  }
+  why
 }
 
 #' Check that an archive matches the canonical field map

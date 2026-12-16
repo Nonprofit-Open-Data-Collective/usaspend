@@ -7,6 +7,9 @@ us_opt_defaults <- list(
   usaspend.timeout     = 180,       # seconds per request
   usaspend.download_timeout = 3600, # seconds per archive file; R's 60s default
                                     # truncates gigabyte downloads mid-stream
+  usaspend.download_tries   = 4,    # attempts per archive file
+  usaspend.download_backoff = 30,   # seconds before the first retry; doubles each time
+  usaspend.download_pause   = 1,    # seconds between archive-file requests
   usaspend.batch_size  = 5,         # UEIs per download job; see us_download_run()
   usaspend.concurrent  = 3,         # download jobs in flight
   usaspend.verbose     = TRUE
@@ -43,6 +46,13 @@ us_msg <- function(..., .envir = parent.frame()) {
 #'   \item{`usaspend.download_timeout`}{Seconds allowed per archive-file
 #'     download (default 3600). R's own 60-second default truncates gigabyte
 #'     files mid-stream.}
+#'   \item{`usaspend.download_tries`}{Attempts per archive file before
+#'     [us_archive_download()] moves on (default 4).}
+#'   \item{`usaspend.download_backoff`}{Seconds to wait before the first retry
+#'     of an archive file (default 30); the wait doubles with each retry.}
+#'   \item{`usaspend.download_pause`}{Seconds to wait between archive-file
+#'     requests (default 1), so thousands of per-agency files are not
+#'     requested back to back.}
 #'   \item{`usaspend.batch_size`}{UEIs per bulk-download job. The API caps
 #'     `recipient_search_text` near 20, but large recipients time out server-side
 #'     well below that, so the default is deliberately conservative.}

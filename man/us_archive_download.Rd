@@ -27,4 +27,11 @@ deleted and re-fetched rather than silently unpacked. Downloads run with
 60-second default truncates gigabyte files mid-stream -- and a failed or
 short download is removed instead of being left to masquerade as a cache
 hit.
+
+Each file gets \code{usaspend.download_tries} attempts (default 4), waiting
+\code{usaspend.download_backoff} seconds (default 30) before the first retry and
+doubling after that, and requests are spaced \code{usaspend.download_pause}
+seconds apart. Every failed attempt is reported as it happens, with the HTTP
+status when there is one. Files that still fail are skipped, and a single
+warning at the end gives their count; rerun to fetch them.
 }
