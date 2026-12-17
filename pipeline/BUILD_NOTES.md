@@ -49,8 +49,40 @@ each section.
 - Change window: _fill in_
 - Coverage check: _fill in_
 
-### Fresh build (other machine, started 2026-12-16)
-- _fill in from the template_
+### Fresh build (other machine, started 2026-12-16 14:03)
+- Script / command: `Rscript pipeline/fresh_build.R` with
+  `USASPEND_ROOT=D:\USASPEND`, `USASPEND_KIT=D:\USASPEND\build_kit`;
+  log in `D:\USASPEND\fresh_build.log`
+- Machine: Windows 11, R 4.5.3, 127 GB RAM, `USASPEND_DUCK_MEM` default (36GB)
+- Package commit: started on `18952bc`; restarted 16:39 on `fc6cd51` (archive
+  download retry fix), installed with `R CMD INSTALL .` into the default user
+  library
+- Archive snapshot: 2026-12-06   files: 4,256 (112 agencies x FY2008–FY2026 x
+  2 families; none listed yet for FY2027)   source: per-agency
+- Kit: copied from Dropbox `ncn-embed/build_kit`; crosswalk_full.csv md5
+  `681fd4e143a21aec8ae0dfa336e3ec56`, bmf_subset.csv md5
+  `7bf4b3592b902aa28ae484e8b21aaabf` (both match KIT_INFO.txt)
+- Finished: 2026-12-17 04:02   run time: 14 h wall clock (listing 1 h 12 min;
+  downloads 9 h 15 min after the restart; stages 20–25 2 h 8 min: 20 = 42.7 min,
+  21 = 36 min, 22 = 0 min, 23 = 46.4 min, 25 = 3 min)
+- Data end: newest action_date 2026-09-30 (grants 2026-09-29), newest
+  last_modified_date 2026-12-01 (grants 2026-10-09)
+- Row counts (2026-09 original in brackets):
+
+  | Table | Rows |
+  |---|---|
+  | fy_transactions | 10,760,499 (10,641,743) |
+  | fy_panel | 6,868,735 (6,795,525) |
+  | fy_awards | 5,176,669 (5,113,737) |
+  | disruption_active_2025 | 162,699 (162,416); 24,532 disrupted (23,239) |
+
+- Problems / reruns: on the first download pass, 3,913 of 3,968 archive
+  downloads failed silently right after the listing (the files downloaded fine
+  minutes later; probably throttling). Stopped after pass 1, added per-file
+  retry with backoff and failure logging (`fc6cd51`), reinstalled and reran:
+  0 failed attempts, all 4,256 archives unpacked. Stage warnings: stage 21
+  "37860 awards break the lifetime identity with no structural explanation";
+  stage 25 data.table warnings about removing a missing `annual_funder` column.
 
 ## What changed at USAspending (as observed)
 
