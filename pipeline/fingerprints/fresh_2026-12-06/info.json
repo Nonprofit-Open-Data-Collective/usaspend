@@ -1,0 +1,10 @@
+{
+  "name": "fresh_2026-12-06",
+  "mode": "fresh",
+  "snapshot": "2026-12-06",
+  "change_window": {},
+  "finished": "2026-12-17 04:02:28",
+  "fingerprinted": "2026-12-17 09:15:50",
+  "fingerprint_commit": "7881719",
+  "duckdb": "1.5.5"
+}

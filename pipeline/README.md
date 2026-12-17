@@ -8,7 +8,9 @@ agree:
 | `make_build_kit.R` | laptop, once | Freezes the two inputs that don't come from USAspending: the UEI→EIN crosswalk and the BMF subset. |
 | `refresh.R` | laptop | Updates the 2026-09 build. Re-pulls the archives for FY2026 onward, and applies the API change download to older years. |
 | `fresh_build.R` | other machine | Rebuilds everything from the newest archives, FY2008 to now. |
-| `compare_builds.R` | laptop | Compares the two results to check the update strategy. |
+| `fingerprint_build.R` | each machine | Writes small summary and checksum CSVs of one build for git. |
+| `compare_fingerprints.R` | either | Compares two fingerprints, so neither database has to be copied. |
+| `compare_builds.R` | laptop | Compares the two databases directly, once one has been copied over. |
 
 `stages/` holds copies of stages 20–23 and 25 from
 `Documents/USASPEND/scripts`. The only change is that their paths come from
@@ -83,8 +85,46 @@ plus the change download.
 
 Record each build and comparison in [BUILD_NOTES.md](BUILD_NOTES.md).
 
-Copy `usaspend_nonprofit.duckdb` and `BUILD_INFO.json` from the other machine's
-`NONPROFIT_fresh/` to the laptop, then:
+### Without copying the database: fingerprints
+
+Each machine writes a fingerprint of its own build, about 400 KB of CSVs, and
+commits it under `pipeline/fingerprints/<mode>_<snapshot>/`:
+
+```powershell
+# other machine (already done for fresh_2026-12-06)
+Rscript pipeline/fingerprint_build.R D:\USASPEND\NONPROFIT_fresh
+# laptop, after the refresh
+Rscript pipeline/fingerprint_build.R $HOME\Documents\USASPEND\NONPROFIT_refresh
+```
+
+After pulling both, compare them on either machine:
+
+```powershell
+Rscript pipeline/compare_fingerprints.R refresh_2026-12-06 fresh_2026-12-06
+```
+
+`pipeline/fingerprints/compare_<A>_vs_<B>/COMPARE.md` reports the row counts,
+the newest action and last-modified dates by award family, obligations by
+fiscal year and award group, and disruption cohort counts. It also checks
+every fiscal year × award group × agency group of transactions, every
+organization bucket × year of `fy_panel`, every award group × agency of
+`fy_awards` and every agency of the disruption cohort with a checksum that
+changes if any row is added, missing or different. Groups whose checksums
+differ are listed in `mismatched_cells.csv`. To see the rows behind them, run
+this on both machines, commit the `detail/` folders, and rerun the comparison:
+
+```powershell
+Rscript pipeline/fingerprint_build.R <build_dir> --detail pipeline/fingerprints/compare_<A>_vs_<B>/mismatched_cells.csv
+```
+
+Matching newest dates alone prove little: both builds read the same snapshot,
+so they can share the newest grant date and still differ in content. The
+checksums are the real test.
+
+### Copying the database
+
+Alternatively, copy `usaspend_nonprofit.duckdb` and `BUILD_INFO.json` (about
+5 GB) from the other machine's `NONPROFIT_fresh/` to the laptop, then:
 
 ```powershell
 Rscript pipeline/compare_builds.R $HOME\Documents\USASPEND\NONPROFIT_refresh D:\copied\NONPROFIT_fresh

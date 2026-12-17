@@ -108,5 +108,9 @@ each section.
 
 ## Comparisons
 
-_Results from `compare_builds.R` (paste the headline numbers and link the
-`COMPARE.md` they came from)._
+_Results from `compare_fingerprints.R` or `compare_builds.R` (paste the
+headline numbers and link the `COMPARE.md` they came from)._
+
+Fingerprints committed so far (`pipeline/fingerprints/`):
+
+- `fresh_2026-12-06`: the fresh build above, fingerprinted 2026-12-17.
