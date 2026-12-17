@@ -51,3 +51,6 @@ debug.log
 
 # Paper drafts (local only)
 /paper/
+
+# Fingerprint detail exports (hundreds of MB; share via Dropbox)
+pipeline/fingerprints/*/detail/

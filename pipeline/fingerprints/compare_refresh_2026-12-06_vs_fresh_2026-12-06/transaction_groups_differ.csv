@@ -1,0 +1,120 @@
+fy,award_group,agency,status,n_A,n_B,n_diff,obl_diff
+2024,contract,097,different transactions,63210,62692,-518,-1135956680
+2025,contract,097,different transactions,58603,58074,-529,-1081830686
+2023,contract,097,different transactions,63446,62909,-537,-505712571
+2022,contract,097,different transactions,60377,59833,-544,-372482531
+2021,contract,097,different transactions,59053,58506,-547,-350075573
+2020,contract,097,different transactions,63953,63523,-430,-323275782
+2019,contract,097,different transactions,75375,75185,-190,-195227210
+2025,assistance,036,different transactions,1346,1678,332,189878360
+2025,assistance,012,different transactions,8338,8533,195,29050101
+2018,contract,097,different transactions,83266,83232,-34,-27821723
+2024,assistance,012,different transactions,10983,11122,139,17476581
+2024,assistance,036,different transactions,1414,1758,344,-15895338
+2024,assistance,086,different transactions,40894,40909,15,13848837
+2022,assistance,012,different transactions,11282,11361,79,12846443
+2023,assistance,012,different transactions,11350,11441,91,9226923
+2023,assistance,086,different transactions,43599,43607,8,8395000
+2021,assistance,097,different transactions,8960,8965,5,7795998
+2023,assistance,097,different transactions,9760,9769,9,5655676
+2025,assistance,091,different transactions,155171,155173,2,4576246
+2021,assistance,012,different transactions,9503,9524,21,2482465
+2019,assistance,019,different transactions,1881,1881,0,-2e+06
+2020,assistance,019,different transactions,2608,2609,1,2e+06
+2020,contract,013,different transactions,836,835,-1,-1738637
+2024,assistance,097,different transactions,10255,10258,3,-1095014
+2025,assistance,097,different transactions,9787,9792,5,1070195
+2016,contract,097,different transactions,66094,66088,-6,-957205
+2020,assistance,012,different transactions,8673,8683,10,698154
+2014,contract,097,different transactions,21874,21872,-2,-441104
+2025,assistance,069,different transactions,536,536,0,-3e+05
+2017,contract,097,different transactions,68719,68713,-6,-241200
+2024,assistance,089,different transactions,3992,3993,1,139548
+2021,assistance,086,different transactions,33571,33572,1,106450
+2025,assistance,019,different transactions,3276,3277,1,-106048
+2024,contract,080,different transactions,2830,2829,-1,73104
+2025,contract,3300,different transactions,69,68,-1,-30000
+2021,assistance,015,different transactions,1866,1868,2,-7052
+2025,assistance,015,different transactions,2408,2409,1,-574
+2008,contract,080,"same transactions, values differ",3198,3198,0,0
+2009,contract,080,"same transactions, values differ",3230,3230,0,0
+2010,contract,080,"same transactions, values differ",3282,3282,0,0
+2011,contract,075,"same transactions, values differ",5643,5643,0,0
+2011,contract,080,"same transactions, values differ",4001,4001,0,0
+2012,contract,075,"same transactions, values differ",6125,6125,0,0
+2012,contract,080,"same transactions, values differ",4618,4618,0,0
+2013,contract,080,"same transactions, values differ",4319,4319,0,0
+2014,contract,080,"same transactions, values differ",3528,3528,0,0
+2014,contract,1601,"same transactions, values differ",184,184,0,0
+2015,contract,080,"same transactions, values differ",3569,3569,0,0
+2015,contract,097,different transactions,70769,70768,-1,0
+2015,contract,1601,"same transactions, values differ",171,171,0,0
+2016,contract,080,"same transactions, values differ",3459,3459,0,0
+2016,contract,1601,"same transactions, values differ",159,159,0,0
+2017,contract,080,"same transactions, values differ",3409,3409,0,0
+2017,contract,1601,"same transactions, values differ",180,180,0,0
+2018,contract,047,"same transactions, values differ",8679,8679,0,0
+2018,contract,075,"same transactions, values differ",5798,5798,0,0
+2018,contract,080,"same transactions, values differ",4183,4183,0,0
+2018,contract,1601,"same transactions, values differ",171,171,0,0
+2019,contract,070,"same transactions, values differ",1808,1808,0,0
+2019,contract,075,"same transactions, values differ",5621,5621,0,0
+2019,contract,080,"same transactions, values differ",4054,4054,0,0
+2019,contract,1601,"same transactions, values differ",161,161,0,0
+2020,assistance,097,"same transactions, values differ",8870,8870,0,0
+2020,contract,014,"same transactions, values differ",1274,1274,0,0
+2020,contract,036,"same transactions, values differ",6083,6083,0,0
+2020,contract,070,"same transactions, values differ",1959,1959,0,0
+2020,contract,080,"same transactions, values differ",3450,3450,0,0
+2021,assistance,019,"same transactions, values differ",3040,3040,0,0
+2021,contract,013,different transactions,743,741,-2,0
+2021,contract,036,"same transactions, values differ",5657,5657,0,0
+2021,contract,069,"same transactions, values differ",1263,1263,0,0
+2021,contract,070,"same transactions, values differ",1808,1808,0,0
+2021,contract,080,"same transactions, values differ",3547,3547,0,0
+2022,assistance,019,"same transactions, values differ",2895,2895,0,0
+2022,assistance,097,different transactions,9639,9642,3,0
+2022,contract,020,"same transactions, values differ",624,624,0,0
+2022,contract,036,"same transactions, values differ",5741,5741,0,0
+2022,contract,069,"same transactions, values differ",1512,1512,0,0
+2022,contract,070,"same transactions, values differ",1944,1944,0,0
+2022,contract,075,"same transactions, values differ",7203,7203,0,0
+2022,contract,080,"same transactions, values differ",3338,3338,0,0
+2023,assistance,015,different transactions,1477,1478,1,0
+2023,assistance,019,"same transactions, values differ",2922,2922,0,0
+2023,assistance,080,"same transactions, values differ",5205,5205,0,0
+2023,contract,020,"same transactions, values differ",505,505,0,0
+2023,contract,036,"same transactions, values differ",5089,5089,0,0
+2023,contract,069,"same transactions, values differ",1212,1212,0,0
+2023,contract,075,"same transactions, values differ",6148,6148,0,0
+2023,contract,080,"same transactions, values differ",2987,2987,0,0
+2024,assistance,069,"same transactions, values differ",662,662,0,0
+2024,assistance,075,"same transactions, values differ",157250,157250,0,0
+2024,assistance,080,different transactions,5198,5199,1,0
+2024,assistance,417,different transactions,3251,3257,6,0
+2024,contract,013,"same transactions, values differ",659,659,0,0
+2024,contract,020,"same transactions, values differ",498,498,0,0
+2024,contract,047,"same transactions, values differ",355093,355093,0,0
+2024,contract,069,"same transactions, values differ",1250,1250,0,0
+2024,contract,075,"same transactions, values differ",5767,5767,0,0
+2025,assistance,080,different transactions,5679,5680,1,0
+2025,assistance,417,different transactions,1545,1554,9,0
+2025,contract,014,"same transactions, values differ",926,926,0,0
+2025,contract,036,"same transactions, values differ",4897,4897,0,0
+2025,contract,047,"same transactions, values differ",320070,320070,0,0
+2025,contract,069,"same transactions, values differ",1272,1272,0,0
+2025,contract,080,"same transactions, values differ",3444,3444,0,0
+1999,contract,075,group in A only,1,,,
+2002,contract,075,group in A only,1,,,
+2003,contract,075,group in A only,8,,,
+2003,contract,080,group in A only,1,,,
+2004,contract,075,group in A only,7,,,
+2004,contract,080,group in A only,2,,,
+2005,contract,075,group in A only,4,,,
+2005,contract,080,group in A only,6,,,
+2005,contract,097,group in A only,4,,,
+2006,contract,013,group in A only,1,,,
+2006,contract,075,group in A only,2,,,
+2006,contract,080,group in A only,14,,,
+2007,contract,075,group in A only,14,,,
+2007,contract,080,group in A only,14,,,

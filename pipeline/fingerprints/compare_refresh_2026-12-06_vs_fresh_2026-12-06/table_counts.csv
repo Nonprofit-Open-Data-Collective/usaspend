@@ -1,0 +1,14 @@
+table_name,n_rows_A,n_rows_B,diff,pct
+audit_fy,10,10,0,0
+award_spine,5176562,5176669,107,0.002
+crosswalk,141420,141420,0,0
+disruption_active_2023,166052,166049,-3,-0.002
+disruption_active_2025,162450,162699,249,0.153
+fy_awards,5176562,5176669,107,0.002
+fy_org_map,141420,141420,0,0
+fy_panel,6867694,6868735,1041,0.015
+fy_transactions,10762641,10760499,-2142,-0.02
+imputed_outlays,23418383,23419085,702,0.003
+org_fy_obligation_imputed,825078,825131,53,0.006
+org_size,138299,138299,0,0
+reconcile_fy,5176562,5176669,107,0.002

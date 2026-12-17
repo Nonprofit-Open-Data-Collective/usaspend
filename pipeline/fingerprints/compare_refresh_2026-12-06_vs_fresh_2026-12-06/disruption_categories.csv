@@ -1,0 +1,6 @@
+category,cohort,n_A,n_B,diff
+terminated (quiet truncation),2025,5596,5910,314
+none,2025,138226,138167,-59
+stalled,2025,10681,10678,-3
+reduced,2025,6039,6037,-2
+terminated (formal),2025,1908,1907,-1

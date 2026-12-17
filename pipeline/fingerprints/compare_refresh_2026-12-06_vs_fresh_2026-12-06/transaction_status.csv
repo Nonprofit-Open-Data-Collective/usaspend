@@ -1,0 +1,5 @@
+status,groups,transactions_A,transactions_B
+identical,1645,8569489,8569489
+"same transactions, values differ",60,1015614,1015614
+different transactions,45,1177459,1175396
+group in A only,14,79,0

@@ -42,12 +42,28 @@ each section.
   | fy_awards | 5,113,737 |
   | disruption_active_2025 | 162,416 (23,239 disrupted) |
 
-### Laptop refresh (laptop, 2026-12-16)
+### Laptop refresh (laptop, 2026-12-16 to 2026-12-17)
 - Script: `Rscript pipeline/refresh.R` with `R_LIBS=Documents/USASPEND/rlib_pipeline`
-- Package commit: _fill in_
-- Archive snapshot: 2026-12-06, per-agency, FY2026–FY2027 (224 files per FY)
-- Change window: _fill in_
-- Coverage check: _fill in_
+- Package commit: started on `18952bc`; restarted 2026-12-17 09:14 on `6d539d5`
+  (change-zip download retry) with the package at `fc6cd51`
+- Archive snapshot: 2026-12-06, per-agency, FY2026 (224 files; none listed yet
+  for FY2027)
+- Change window: last_modified_date 2026-09-01 to 2026-12-06 (requested as
+  [from, to) month windows ending 2026-12-07). Changed transactions: 1,577,721
+  contracts, 734,513 assistance; of those, 9,125 contract and 6,267 assistance
+  crosswalk rows dated before FY2026. Assistance after Oct 1: 38 rows.
+- Coverage check: the per-agency FY2026 files hold 99.94% of the contract keys
+  (343,210 of 343,404) and 99.96% of the assistance keys (329,843 of 329,979)
+  in the 2026-09 all-agency FY2026 files; they hold 398,894 and 391,575 keys in
+  all.
+- Finished: 2026-12-17 14:08. Stage times: 20 = 13.9 min, 21 = 74.6 min,
+  22 = 0.1 min, 23 = 110.3 min, 25 = 6.8 min.
+- Row counts: fy_transactions 10,762,641; fy_panel 6,867,694; fy_awards
+  5,176,562; disruption_active_2025 162,450 (24,224 disrupted)
+- Problems / reruns: on the first run the October contracts zip download failed
+  silently (R's 60 s default timeout, one attempt), and the run lost a night
+  resubmitting the job. Fixed in `6d539d5`; on the rerun every window succeeded
+  first time.
 
 ### Fresh build (other machine, started 2026-12-16 14:03)
 - Script / command: `Rscript pipeline/fresh_build.R` with
@@ -108,9 +124,45 @@ each section.
 
 ## Comparisons
 
-_Results from `compare_fingerprints.R` or `compare_builds.R` (paste the
-headline numbers and link the `COMPARE.md` they came from)._
+### refresh_2026-12-06 vs fresh_2026-12-06 (2026-12-17)
+
+Report: `pipeline/fingerprints/compare_refresh_2026-12-06_vs_fresh_2026-12-06/COMPARE.md`
+
+- **FY2026 matches exactly** (contracts and assistance: same transactions,
+  same obligations). Filtering the per-agency archives is consistent across
+  machines.
+- **FY2008–FY2013 assistance and nearly all of FY2008–FY2018 match.** Of
+  1,764 fiscal-year x award-group x agency groups, 1,645 are identical.
+- **Main difference: DoD re-keyed contract transactions, and the refresh kept
+  both copies.** The last segment of `contract_transaction_unique_key` (the
+  transaction number) changed for thousands of DoD rows between the 2026-09
+  and 2026-12 data (e.g. `..._W15QKN18D0040_16` became `..._W15QKN18D0040_0`).
+  The refresh drops a 2026-09 row only when its exact key is in the change
+  download, so the old-key rows stayed. Of 5,598 DoD contract change rows for
+  crosswalk organizations, 5,418 match a 2026-09 row on PIID, modification and
+  action date but only 2,137 on the key: about 3,300 duplicates, mostly Army.
+  Effect: about 500 extra DoD contract transactions per year in FY2019–FY2025
+  and +$1.08B to +$1.14B in FY2024 and FY2025 contract obligations in the refresh.
+  This is a refresh bug; the fresh build is right here.
+- **The refresh has 79 contract rows with action dates in FY1999–FY2007.** They
+  came in through the change download, which is not limited to FY2008+ like
+  the archives. Scope difference; the refresh should drop them.
+- **Still unexplained (needs the fresh side's `--detail` export):** VA
+  assistance (agency 036) has about 330 more transactions per year in FY2024
+  and FY2025 in the fresh build, which accounts for most of the disruption
+  difference (quiet terminations 5,910 fresh vs 5,596 refresh; VA disrupted
+  1,237 vs 921). Also smaller assistance differences at USDA (012) and HUD (086),
+  and 60 groups where the transactions match but values differ (e.g. SBA
+  contracts, agency 080, FY2008–2010).
+- Headline counts (refresh / fresh): fy_transactions 10,762,641 / 10,760,499;
+  fy_panel 6,867,694 / 6,868,735; fy_awards 5,176,562 / 5,176,669;
+  disruption_active_2025 162,450 / 162,699, disrupted 24,224 / 24,532.
+
+Detail exports (`--detail`) run to hundreds of MB, so they are not committed
+(`detail/` is in `.gitignore`); share them through the Dropbox copy of the
+repo instead.
 
 Fingerprints committed so far (`pipeline/fingerprints/`):
 
 - `fresh_2026-12-06`: the fresh build above, fingerprinted 2026-12-17.
+- `refresh_2026-12-06`: the laptop refresh above, fingerprinted 2026-12-17.
