@@ -61,6 +61,28 @@ codes <- list(
   Assistance = c("02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "-1"))
 
 ## One bulk download job, polled to the end. Returns the unzip folder or NULL.
+## Download a finished job's zip. R's default 60 s timeout silently truncated
+## the large monthly contract zips (2026-12-17), and a failed download used to
+## throw away the whole finished job. Now: a long timeout, up to 4 tries of the
+## download alone with doubling backoff, each failure logged with its reason,
+## and the zip checked before it is accepted.
+fetch_zip <- function(url, z, tries = 4, backoff = 30) {
+  old <- options(timeout = max(3600, getOption("timeout"))); on.exit(options(old))
+  for (k in seq_len(tries)) {
+    msgs <- character()
+    r <- withCallingHandlers(
+      tryCatch(utils::download.file(url, z, mode = "wb", quiet = TRUE), error = function(e) e),
+      warning = function(w) { msgs <<- c(msgs, conditionMessage(w)); invokeRestart("muffleWarning") })
+    if (inherits(r, "error")) msgs <- c(msgs, conditionMessage(r))
+    ok <- !length(msgs) && file.exists(z) && !inherits(try(utils::unzip(z, list = TRUE), silent = TRUE), "try-error")
+    if (ok) return(TRUE)
+    unlink(z)
+    stamp("  zip download failed (", k, "/", tries, "): ",
+          if (length(msgs)) msgs[1] else "file missing or not a readable zip")
+    if (k < tries) Sys.sleep(backoff * 2^(k - 1))
+  }
+  FALSE
+}
 fetch_window <- function(family, from, to) {
   dest <- file.path(ddir, sprintf("%s_%s_%s", family, from, to))
   if (dir.exists(dest) && length(list.files(dest, "[.]csv$"))) return(dest)
@@ -84,8 +106,7 @@ fetch_window <- function(family, from, to) {
     if (difftime(Sys.time(), t0, units = "hours") > 6) { stamp("  job timed out"); return(NULL) }
   }
   z <- file.path(ddir, fn)
-  ok <- !inherits(try(utils::download.file(s$file_url, z, mode = "wb", quiet = TRUE), silent = TRUE), "try-error")
-  if (!ok) { unlink(z); stamp("  zip download failed"); return(NULL) }
+  if (!fetch_zip(s$file_url, z)) return(NULL)
   dir.create(dest, showWarnings = FALSE)
   utils::unzip(z, exdir = dest)
   stamp("  ", family, " ", from, "..", to, ": ", s$total_rows %||% "?", " rows")
