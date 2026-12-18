@@ -1,0 +1,6 @@
+status,transactions,obl_diff
+identical,2188910,0
+B only,1292,302831961
+"both, modified date differs",799,0
+A only,23,-2985802
+"both, amount differs",9,-16077778

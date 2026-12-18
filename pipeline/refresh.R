@@ -153,6 +153,7 @@ for (fam in names(codes)) {
                                                keycol[[fam]], src, fs(kf)))
   if (!file.exists(dpq)) dbExecute(con, sprintf(
     "COPY (SELECT * FROM %s WHERE upper(trim(recipient_uei)) IN (SELECT uei FROM keep)
+       AND TRY_CAST(left(action_date, 10) AS DATE) >= DATE '2007-10-01'
        AND TRY_CAST(left(action_date, 10) AS DATE) < DATE '%s') TO '%s' (FORMAT PARQUET, COMPRESSION ZSTD)",
     src, format(cut), fs(dpq)))
   n_delta[[fam]] <- list(
@@ -163,6 +164,14 @@ for (fam in names(codes)) {
 }
 
 ## ---- 4. carry the 2026-09 rows for older years, minus changed keys ----------
+## Contracts are matched on the key WITHOUT its last segment (the transaction
+## number): between the 2026-09 and 2026-12 data DoD renumbered that segment on
+## thousands of rows (..._W15QKN18D0040_16 became ..._W15QKN18D0040_0), and an
+## exact-key match kept both copies (3,332 duplicates; see BUILD_NOTES). Checked
+## 2026-12-17: every key group matched this way has at least as many change
+## rows as 2026-09 rows, so no transaction is dropped without a replacement.
+match_expr <- function(fam, col)
+  if (fam == "Contracts") sprintf("regexp_replace(%s, '_[^_]*$', '')", col) else col
 dropped <- 0
 for (f in base_pq) {
   fam <- if (grepl("_Contracts_", basename(f))) "Contracts" else "Assistance"
@@ -171,8 +180,10 @@ for (f in base_pq) {
   kf <- file.path(st, sprintf("delta_keys_%s.parquet", fam))
   n0 <- dbGetQuery(con, sprintf("SELECT count(*) n FROM read_parquet('%s')", fs(f)))$n
   n1 <- dbExecute(con, sprintf(
-    "COPY (SELECT b.* FROM read_parquet('%s') b ANTI JOIN read_parquet('%s') k ON b.\"%s\" = k.k)
-     TO '%s' (FORMAT PARQUET, COMPRESSION ZSTD)", fs(f), fs(kf), keycol[[fam]], fs(paste0(to, ".part"))))
+    "COPY (SELECT b.* FROM read_parquet('%s') b
+           ANTI JOIN (SELECT DISTINCT %s AS k FROM read_parquet('%s')) k ON %s = k.k)
+     TO '%s' (FORMAT PARQUET, COMPRESSION ZSTD)",
+    fs(f), match_expr(fam, "k"), fs(kf), match_expr(fam, sprintf("b.\"%s\"", keycol[[fam]])), fs(paste0(to, ".part"))))
   file.rename(paste0(to, ".part"), to)
   dropped <- dropped + (n0 - n1)
   stamp(sprintf("carried %-45s %9d rows (%d superseded)", basename(f), n1, n0 - n1))

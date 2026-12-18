@@ -64,6 +64,10 @@ each section.
   silently (R's 60 s default timeout, one attempt), and the run lost a night
   resubmitting the job. Fixed in `6d539d5`; on the rerun every window succeeded
   first time.
+- Rerun 2026-12-17 21:00–23:00 with the DoD key fix (see Comparisons): carried
+  rows rebuilt, stages 21–25 rerun (21 = 41 min, 23 = 64.7 min, 25 = 3.8 min).
+  Row counts after the fix: fy_transactions 10,759,230; fy_panel 6,867,648;
+  fy_awards 5,176,559; disruption_active_2025 162,450 (24,224 disrupted).
 
 ### Fresh build (other machine, started 2026-12-16 14:03)
 - Script / command: `Rscript pipeline/fresh_build.R` with
@@ -108,9 +112,15 @@ each section.
   (`FY2026_012_Assistance_Full_20261206.zip`, …) are listed for all 112 award
   agencies. Builds from now on read per-agency files. The 2026-09 build is the
   last one made from all-agency files.
-- **2026-12-16: no new assistance data since early October 2026.** The bulk
+- **2026-12-16: no new assistance actions since early October 2026.** The bulk
   download finds no assistance actions with an action_date after early October,
-  and assistance last-modified counts drop to zero (rows per week):
+  and assistance last-modified counts drop to zero (rows per week). **Correction
+  2026-12-17:** the zero last-modified counts are a gap in the bulk download,
+  not a stop in updates. The 2026-12-06 per-agency archives hold at least 1,600
+  assistance rows for crosswalk organizations last modified 2026-09-24 to
+  2026-12-01 (VA CFDA 64.024 on Oct 30, USDA on Oct 16, ...) that
+  `bulk_download/awards` with `date_type = last_modified_date` does not return
+  (see Comparisons):
 
   | Week | Assistance | Contracts |
   |---|---|---|
@@ -127,36 +137,68 @@ each section.
 ### refresh_2026-12-06 vs fresh_2026-12-06 (2026-12-17)
 
 Report: `pipeline/fingerprints/compare_refresh_2026-12-06_vs_fresh_2026-12-06/COMPARE.md`
+(the committed report is the second round, after the DoD fix, with row-level
+detail from both machines).
 
-- **FY2026 matches exactly** (contracts and assistance: same transactions,
-  same obligations). Filtering the per-agency archives is consistent across
-  machines.
-- **FY2008–FY2013 assistance and nearly all of FY2008–FY2018 match.** Of
-  1,764 fiscal-year x award-group x agency groups, 1,645 are identical.
-- **Main difference: DoD re-keyed contract transactions, and the refresh kept
-  both copies.** The last segment of `contract_transaction_unique_key` (the
-  transaction number) changed for thousands of DoD rows between the 2026-09
-  and 2026-12 data (e.g. `..._W15QKN18D0040_16` became `..._W15QKN18D0040_0`).
-  The refresh drops a 2026-09 row only when its exact key is in the change
-  download, so the old-key rows stayed. Of 5,598 DoD contract change rows for
-  crosswalk organizations, 5,418 match a 2026-09 row on PIID, modification and
-  action date but only 2,137 on the key: about 3,300 duplicates, mostly Army.
-  Effect: about 500 extra DoD contract transactions per year in FY2019–FY2025
-  and +$1.08B to +$1.14B in FY2024 and FY2025 contract obligations in the refresh.
-  This is a refresh bug; the fresh build is right here.
-- **The refresh has 79 contract rows with action dates in FY1999–FY2007.** They
-  came in through the change download, which is not limited to FY2008+ like
-  the archives. Scope difference; the refresh should drop them.
-- **Still unexplained (needs the fresh side's `--detail` export):** VA
-  assistance (agency 036) has about 330 more transactions per year in FY2024
-  and FY2025 in the fresh build, which accounts for most of the disruption
-  difference (quiet terminations 5,910 fresh vs 5,596 refresh; VA disrupted
-  1,237 vs 921). Also smaller assistance differences at USDA (012) and HUD (086),
-  and 60 groups where the transactions match but values differ (e.g. SBA
-  contracts, agency 080, FY2008–2010).
-- Headline counts (refresh / fresh): fy_transactions 10,762,641 / 10,760,499;
-  fy_panel 6,867,694 / 6,868,735; fy_awards 5,176,562 / 5,176,669;
+**Round 1 (refresh as first built):** 767 groups differed.
+
+- **FY2026 matched exactly** (contracts and assistance: same transactions,
+  same obligations), and so did nearly all FY2008–FY2018.
+- **DoD re-keyed contract transactions, and the refresh kept both copies.**
+  The last segment of `contract_transaction_unique_key` (the transaction
+  number) changed for thousands of DoD rows between the 2026-09 and 2026-12
+  data (e.g. `..._W15QKN18D0040_16` became `..._W15QKN18D0040_0`). The refresh
+  dropped a 2026-09 row only on an exact key match: 3,332 duplicates, about
+  500 extra DoD contract rows per year in FY2019–FY2025 and +$1.1B in each of
+  FY2024 and FY2025.
+- **79 contract rows dated FY1999–FY2007** came in through the change download,
+  which is not limited to FY2008+ like the archives.
+
+**Fix (refresh.R):** contracts are now matched on the key without its last
+segment, and change rows dated before 2007-10-01 are dropped. Checked: every
+key group matched this way has at least as many change rows as 2026-09 rows,
+and all 3,332 extra rows dropped are DoD.
+
+**Round 2 (after the fix):** 654 groups differ; the DoD contract gap is gone
+(contract obligations differ by $3.3M in all, was $79M). Row-level detail
+(2.19 million transactions in the groups that differ):
+
+| Status | Transactions | Obligations, fresh minus refresh |
+|---|---|---|
+| identical | 2,188,910 | 0 |
+| fresh only | 1,292 (1,290 assistance) | +$302.8M |
+| both, modified date differs | 799 (468 contract, 331 assistance) | 0 |
+| refresh only | 23 (19 contract) | -$3.0M |
+| both, amount differs | 9 | -$16.1M |
+
+- **The remaining gap is assistance updates the change download misses.** All
+  1,290 fresh-only assistance rows were last modified 2026-09-24 to
+  2026-12-01, inside the change window: 676 VA (mostly CFDA 64.024, action date
+  2024-10-01, modified 2026-10-30), 523 USDA (modified 2026-10-16), and a few
+  at DoD, HUD, Justice and others. The bulk download returned only 38
+  assistance rows for Oct 1 – Dec 6, but the 2026-12-06 archives have these
+  rows. The 331 assistance rows with differing modified dates are the same
+  miss. This is the source of the disruption difference (quiet terminations
+  5,596 refresh vs 5,910 fresh; VA disrupted 921 vs 1,237): the fresh build is
+  right.
+- **Refresh-only rows** (19 DoD and other contracts, 4 assistance) are probably
+  rows deleted at USAspending since 2026-09; the change download does not
+  report deletions.
+- **Contract modified dates:** 468 contract rows (201 SBA) have the same values
+  but different last_modified_date; for SBA the change download's date
+  (2026-12) is newer than the archive's (2026-06). Harmless.
+- Headline counts (refresh / fresh): fy_transactions 10,759,230 / 10,760,499;
+  fy_panel 6,867,648 / 6,868,735; fy_awards 5,176,559 / 5,176,669;
   disruption_active_2025 162,450 / 162,699, disrupted 24,224 / 24,532.
+- Note on the detail round: both machines must export against the same
+  `mismatched_cells.csv`. Exporting against a newer, smaller list makes the
+  groups that were fixed look "fresh only" (9,372 spurious org-year
+  differences here, 775 real).
+
+**Conclusion so far:** the per-agency archives are reliable on both machines.
+The API change download is reliable for contracts (with the key fix) but
+misses assistance modifications, so the refresh cannot rely on it for
+assistance in older fiscal years.
 
 Detail exports (`--detail`) run to hundreds of MB, so they are not committed
 (`detail/` is in `.gitignore`); share them through the Dropbox copy of the

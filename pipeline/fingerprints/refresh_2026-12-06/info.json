@@ -6,8 +6,8 @@
     "2026-09-01",
     "2026-12-06"
   ],
-  "finished": "2026-12-17 14:08:47",
-  "fingerprinted": "2026-12-17 14:09:01",
-  "fingerprint_commit": "6d539d5",
+  "finished": "2026-12-17 23:00:32",
+  "fingerprinted": "2026-12-17 23:00:43",
+  "fingerprint_commit": "e147216",
   "duckdb": "2.0.1"
 }
